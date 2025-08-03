@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whiskers Adventure Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8f8ff;
+            color: #222;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px #0001;
+            padding: 32px 24px 24px 24px;
+        }
+        .ascii {
+            font-family: monospace;
+            font-size: 1.4em;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .banner {
+            font-weight: bold;
+            text-align: center;
+            margin: 12px 0 18px 0;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+        .bold {
+            font-weight: bold;
+        }
+        .choices button {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 10px;
+            font-size: 1em;
+            border-radius: 6px;
+            border: 1px solid #bbb;
+            background: #f0f0fa;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .choices button:hover {
+            background: #e0e0f8;
+        }
+        .lang-select {
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .again-btns button {
+            margin: 8px 8px 0 0;
+            padding: 8px 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="game"></div>
+    <script>
+        const TEXT = {
+            en: {
+                welcome: "Welcome to the adventure of Whiskers, the cool cat!",
+                wake: "Whiskers wakes up in the middle of a sunny field, ready to explore the world.",
+                where: "Where should Whiskers go?",
+                north: "North to the snowy mountains",
+                east: "East to the bustling city",
+                south: "South to the sandy beach",
+                west: "West to the mysterious forest",
+                choose: "Choose a direction:",
+                invalid: "Please enter a valid option.",
+                mountains: "Whiskers heads north and finds the snowy mountains!",
+                mountains2: "It's cold, but Whiskers finds a friendly snow fox to play with.",
+                mountains3: "After a fun day, Whiskers decides to head home. Adventure complete!",
+                city: "Whiskers strolls east into the bustling city.",
+                city2: "There are lots of people and tall buildings. Whiskers finds a cozy café and gets a treat.",
+                city3: "Satisfied, Whiskers returns home. Adventure complete!",
+                beach: "Whiskers pads south to the sandy beach.",
+                beach2: "The sun is warm and the waves are gentle. Whiskers chases crabs and naps in the sun.",
+                beach3: "After a relaxing day, Whiskers heads home. Adventure complete!",
+                forest: "Whiskers wanders west into the mysterious forest.",
+                forest2: "The trees are tall and the air is cool. Whiskers meets an owl who tells stories of the forest.",
+                forest3: "With new friends and stories, Whiskers returns home. Adventure complete!",
+                home: "Whiskers is back home, tired but happy, he got pretty full after that treat.",
+                again: "Would you like to go on another adventure, or do you want to rest?",
+                adventure: "Whiskers is ready for another adventure!",
+                rest: "Whiskers decides to take a nap. Adventure complete!",
+                lang: "Choose language:",
+                invalid_lang: "Invalid language, defaulting to English.",
+                adventure_btn: "Adventure",
+                rest_btn: "Rest"
+            },
+            pl: {
+                welcome: "Witaj w przygodzie Wąsacza, fajnego kota!",
+                wake: "Wąsacz budzi się na środku słonecznej łąki, gotowy odkrywać świat.",
+                where: "Dokąd powinien pójść Wąsacz?",
+                north: "Na północ, w śnieżne góry",
+                east: "Na wschód, do tętniącego życiem miasta",
+                south: "Na południe, na piaszczystą plażę",
+                west: "Na zachód, do tajemniczego lasu",
+                choose: "Wybierz kierunek:",
+                invalid: "Wpisz poprawną opcję.",
+                mountains: "Wąsacz rusza na północ i trafia w śnieżne góry!",
+                mountains2: "Jest zimno, ale Wąsacz poznaje przyjaznego lisa polarnego.",
+                mountains3: "Po wesołym dniu Wąsacz wraca do domu. Przygoda zakończona!",
+                city: "Wąsacz idzie na wschód do tętniącego życiem miasta.",
+                city2: "Wokół mnóstwo ludzi i wysokich budynków. Wąsacz znajduje przytulną kawiarnię i dostaje smakołyk.",
+                city3: "Najedzony i zadowolony, Wąsacz wraca do domu. Przygoda zakończona!",
+                beach: "Wąsacz podąża na południe, na piaszczystą plażę.",
+                beach2: "Słońce grzeje, a fale są łagodne. Wąsacz goni kraby i drzemię w słońcu.",
+                beach3: "Po relaksującym dniu Wąsacz wraca do domu. Przygoda zakończona!",
+                forest: "Wąsacz wędruje na zachód, do tajemniczego lasu.",
+                forest2: "Drzewa są wysokie, a powietrze rześkie. Wąsacz spotyka sowę, która opowiada leśne historie.",
+                forest3: "Z nowymi przyjaciółmi i opowieściami Wąsacz wraca do domu. Przygoda zakończona!",
+                home: "Wąsacz wraca do domu, zmęczony, ale szczęśliwy, najadł się po smakołyku.",
+                again: "Chcesz przeżyć kolejną przygodę, czy odpocząć?",
+                adventure: "Wąsacz jest gotowy na kolejną przygodę!",
+                rest: "Wąsacz postanawia się zdrzemnąć. Przygoda zakończona!",
+                lang: "Wybierz język:",
+                invalid_lang: "Nieprawidłowy język, domyślnie angielski.",
+                adventure_btn: "Przygoda",
+                rest_btn: "Odpoczynek"
+            }
+        };
+
+        let lang = "en";
+        const gameDiv = document.getElementById('game');
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function langSelect() {
+            gameDiv.innerHTML = `
+                <div class="lang-select">
+                    <label for="lang">${TEXT.en.lang} / ${TEXT.pl.lang}</label><br>
+                    <button onclick="setLang('en')">English</button>
+                    <button onclick="setLang('pl')">Polski</button>
+                </div>
+            `;
+        }
+
+        window.setLang = function(l) {
+            lang = (l === "pl" || l === "en") ? l : "en";
+            mainGame();
+        };
+
+        async function mainGame() {
+            gameDiv.innerHTML = `
+                <div class="ascii">
+                  /\\_/\\  <br>
+                 ( o.o ) <br>
+                  &gt; ^ &lt;  
+                </div>
+                <div class="banner">
+                    ${lang === "pl" ? "| | WĄSACZ - PRZYGODA KOTA | |" : "| |   WHISKERS ADVENTURE   | |"}
+                </div>
+                <div class="bold">${TEXT[lang].welcome}</div>
+                <div class="bold" id="wake"></div>
+                <div class="bold" id="where"></div>
+                <div class="choices" id="choices"></div>
+            `;
+            await sleep(700);
+            document.getElementById('wake').textContent = TEXT[lang].wake;
+            await sleep(700);
+            document.getElementById('where').textContent = TEXT[lang].where;
+            await sleep(700);
+            document.getElementById('choices').innerHTML = `
+                <button onclick="chooseDirection('north')">${TEXT[lang].north}</button>
+                <button onclick="chooseDirection('east')">${TEXT[lang].east}</button>
+                <button onclick="chooseDirection('south')">${TEXT[lang].south}</button>
+                <button onclick="chooseDirection('west')">${TEXT[lang].west}</button>
+            `;
+        }
+
+        window.chooseDirection = async function(dir) {
+            let lines = [];
+            if (dir === "north") {
+                lines = [TEXT[lang].mountains, TEXT[lang].mountains2, TEXT[lang].mountains3];
+            } else if (dir === "east") {
+                lines = [TEXT[lang].city, TEXT[lang].city2, TEXT[lang].city3];
+            } else if (dir === "south") {
+                lines = [TEXT[lang].beach, TEXT[lang].beach2, TEXT[lang].beach3];
+            } else if (dir === "west") {
+                lines = [TEXT[lang].forest, TEXT[lang].forest2, TEXT[lang].forest3];
+            }
+            gameDiv.innerHTML = `<div class="bold">${lines[0]}</div>`;
+            await sleep(1200);
+            gameDiv.innerHTML += `<div>${lines[1]}</div>`;
+            await sleep(1200);
+            gameDiv.innerHTML += `<div>${lines[2]}</div>`;
+            await sleep(1200);
+            gameDiv.innerHTML += `<div style="margin-top:18px;">${TEXT[lang].home}</div>`;
+            await sleep(900);
+            gameDiv.innerHTML += `
+                <div style="margin-top:18px;">${TEXT[lang].again}</div>
+                <div class="again-btns">
+                    <button onclick="again('adventure')">${TEXT[lang].adventure_btn}</button>
+                    <button onclick="again('rest')">${TEXT[lang].rest_btn}</button>
+                </div>
+            `;
+        };
+
+        window.again = function(choice) {
+            if ((lang === "pl" && choice === "przygoda") || (lang === "en" && choice === "adventure")) {
+                gameDiv.innerHTML = `<div style="margin-top:18px;">${TEXT[lang].adventure}</div>`;
+                setTimeout(mainGame, 1000);
+            } else {
+                gameDiv.innerHTML = `<div style="margin-top:18px;">${TEXT[lang].rest}</div>
+                <div style="margin-top:24px;"><button onclick="langSelect()">${TEXT[lang].lang}</button></div>`;
+            }
+        };
+
+        // Start
+        langSelect();
+            </script>
+</body>
+</html>
