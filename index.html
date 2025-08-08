@@ -130,95 +130,153 @@
         };
 
         let lang = "en";
-        const gameDiv = document.getElementById('game');
+const gameDiv = document.getElementById('game');
+const body = document.body;
 
-        function sleep(ms) {
-            return new Promise(resolve => setTimeout(resolve, ms));
-        }
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
 
-        function langSelect() {
-            gameDiv.innerHTML = `
-                <div class="lang-select">
-                    <label for="lang">${TEXT.en.lang} / ${TEXT.pl.lang}</label><br>
-                    <button onclick="setLang('en')">English</button>
-                    <button onclick="setLang('pl')">Polski</button>
-                </div>
-            `;
-        }
+// NEW: Reset background
+function resetBackground() {
+    body.style.background = "#f8f8ff";
+    body.style.transition = "background 0.4s";
+}
 
-        window.setLang = function(l) {
-            lang = (l === "pl" || l === "en") ? l : "en";
-            mainGame();
-        };
+// NEW: Set background for each location
+function setBackground(place) {
+    resetBackground();
+    if (place === "mountains") {
+        body.style.background = "linear-gradient(to top, #cde4f6 60%, #fff 100%)";
+    } else if (place === "city") {
+        body.style.background = "linear-gradient(135deg, #e0e3e8 50%, #b2b7f4 100%)";
+    } else if (place === "beach") {
+        body.style.background = "linear-gradient(to bottom, #ffeebb 55%, #aeeef8 100%)";
+    } else if (place === "forest") {
+        body.style.background = "linear-gradient(to bottom, #b5eab6 60%, #386641 100%)";
+    } else if (place === "party") {
+        // Special effect: flashing colors
+        let colors = ["#ff69b4", "#ffd700", "#00ffea", "#adff2f", "#ffa500", "#1e90ff"];
+        let idx = 0;
+        let partyInterval = setInterval(() => {
+            body.style.background = colors[idx % colors.length];
+            idx++;
+        }, 200);
+        // Stop party after 2.5 seconds
+        setTimeout(() => {
+            clearInterval(partyInterval);
+            setBackground("city");
+        }, 2500);
+    }
+}
 
-        async function mainGame() {
-            gameDiv.innerHTML = `
-                <div class="ascii">
-                  /\\_/\\  <br>
-                 ( o.o ) <br>
-                  &gt; ^ &lt;  
-                </div>
-                <div class="banner">
-                    ${lang === "pl" ? "| | WĄSACZ - PRZYGODA KOTA | |" : "| |   WHISKERS ADVENTURE   | |"}
-                </div>
-                <div class="bold">${TEXT[lang].welcome}</div>
-                <div class="bold" id="wake"></div>
-                <div class="bold" id="where"></div>
-                <div class="choices" id="choices"></div>
-            `;
-            await sleep(700);
-            document.getElementById('wake').textContent = TEXT[lang].wake;
-            await sleep(700);
-            document.getElementById('where').textContent = TEXT[lang].where;
-            await sleep(700);
-            document.getElementById('choices').innerHTML = `
-                <button onclick="chooseDirection('north')">${TEXT[lang].north}</button>
-                <button onclick="chooseDirection('east')">${TEXT[lang].east}</button>
-                <button onclick="chooseDirection('south')">${TEXT[lang].south}</button>
-                <button onclick="chooseDirection('west')">${TEXT[lang].west}</button>
-            `;
-        }
+// Show language picker
+function langSelect() {
+    resetBackground();
+    gameDiv.innerHTML = `
+        <div class="lang-select">
+            <label for="lang">${TEXT.en.lang} / ${TEXT.pl.lang}</label><br>
+            <button onclick="setLang('en')">English</button>
+            <button onclick="setLang('pl')">Polski</button>
+        </div>
+    `;
+}
 
-        window.chooseDirection = async function(dir) {
-            let lines = [];
-            if (dir === "north") {
-                lines = [TEXT[lang].mountains, TEXT[lang].mountains2, TEXT[lang].mountains3];
-            } else if (dir === "east") {
-                lines = [TEXT[lang].city, TEXT[lang].city2, TEXT[lang].city3];
-            } else if (dir === "south") {
-                lines = [TEXT[lang].beach, TEXT[lang].beach2, TEXT[lang].beach3];
-            } else if (dir === "west") {
-                lines = [TEXT[lang].forest, TEXT[lang].forest2, TEXT[lang].forest3];
-            }
-            gameDiv.innerHTML = `<div class="bold">${lines[0]}</div>`;
-            await sleep(1200);
-            gameDiv.innerHTML += `<div>${lines[1]}</div>`;
-            await sleep(1200);
-            gameDiv.innerHTML += `<div>${lines[2]}</div>`;
-            await sleep(1200);
-            gameDiv.innerHTML += `<div style="margin-top:18px;">${TEXT[lang].home}</div>`;
-            await sleep(900);
-            gameDiv.innerHTML += `
-                <div style="margin-top:18px;">${TEXT[lang].again}</div>
-                <div class="again-btns">
-                    <button onclick="again('adventure')">${TEXT[lang].adventure_btn}</button>
-                    <button onclick="again('rest')">${TEXT[lang].rest_btn}</button>
-                </div>
-            `;
-        };
+window.setLang = function(l) {
+    lang = (l === "pl" || l === "en") ? l : "en";
+    mainGame();
+};
 
-        window.again = function(choice) {
-            if ((lang === "pl" && choice === "przygoda") || (lang === "en" && choice === "adventure")) {
-                gameDiv.innerHTML = `<div style="margin-top:18px;">${TEXT[lang].adventure}</div>`;
-                setTimeout(mainGame, 1000);
-            } else {
-                gameDiv.innerHTML = `<div style="margin-top:18px;">${TEXT[lang].rest}</div>
-                <div style="margin-top:24px;"><button onclick="langSelect()">${TEXT[lang].lang}</button></div>`;
-            }
-        };
+async function mainGame() {
+    resetBackground();
+    gameDiv.innerHTML = `
+        <div class="ascii">
+          /\\_/\\  <br>
+         ( o.o ) <br>
+          &gt; ^ &lt;  
+        </div>
+        <div class="banner">
+            ${lang === "pl" ? "| | WĄSACZ - PRZYGODA KOTA | |" : "| |   WHISKERS ADVENTURE   | |"}
+        </div>
+        <div class="bold">${TEXT[lang].welcome}</div>
+        <div class="bold" id="wake"></div>
+        <div class="bold" id="where"></div>
+        <div class="choices" id="choices"></div>
+    `;
+    await sleep(700);
+    document.getElementById('wake').textContent = TEXT[lang].wake;
+    await sleep(700);
+    document.getElementById('where').textContent = TEXT[lang].where;
+    await sleep(700);
+    document.getElementById('choices').innerHTML = `
+        <button onclick="chooseDirection('north')">${TEXT[lang].north}</button>
+        <button onclick="chooseDirection('east')">${TEXT[lang].east}</button>
+        <button onclick="chooseDirection('south')">${TEXT[lang].south}</button>
+        <button onclick="chooseDirection('west')">${TEXT[lang].west}</button>
+    `;
+}
 
-        // Start
-        langSelect();
-            </script>
+// Main adventure logic
+window.chooseDirection = async function(dir) {
+    let lines = [];
+    resetBackground();
+    if (dir === "north") {
+        setBackground("mountains");
+        lines = [TEXT[lang].mountains, TEXT[lang].mountains2, TEXT[lang].mountains3];
+    } else if (dir === "east") {
+        setBackground("city");
+        lines = [
+            TEXT[lang].city,
+            TEXT[lang].city2 + "<br><br>Whiskers spots a colorful house and sneaks inside...",
+            "There is a party! Lights flash, music plays, and everyone dances."
+        ];
+    } else if (dir === "south") {
+        setBackground("beach");
+        lines = [TEXT[lang].beach, TEXT[lang].beach2, TEXT[lang].beach3];
+    } else if (dir === "west") {
+        setBackground("forest");
+        lines = [TEXT[lang].forest, TEXT[lang].forest2, TEXT[lang].forest3];
+    }
+    gameDiv.innerHTML = `<div class="bold">${lines[0]}</div>`;
+    await sleep(1200);
+
+    // Special party effect for city, on the second line
+    if (dir === "east") {
+        gameDiv.innerHTML += `<div>${lines[1]}</div>`;
+        await sleep(1200);
+        setBackground("party"); // trigger flashing colors
+        gameDiv.innerHTML += `<div style="font-weight:bold; font-size:1.2em;">${lines[2]}</div>`;
+        await sleep(2500);
+    } else {
+        gameDiv.innerHTML += `<div>${lines[1]}</div>`;
+        await sleep(1200);
+        gameDiv.innerHTML += `<div>${lines[2]}</div>`;
+        await sleep(1200);
+    }
+    gameDiv.innerHTML += `<div style="margin-top:18px;">${TEXT[lang].home}</div>`;
+    await sleep(900);
+    gameDiv.innerHTML += `
+        <div style="margin-top:18px;">${TEXT[lang].again}</div>
+        <div class="again-btns">
+            <button onclick="again('adventure')">${TEXT[lang].adventure_btn}</button>
+            <button onclick="again('rest')">${TEXT[lang].rest_btn}</button>
+        </div>
+    `;
+};
+
+window.again = function(choice) {
+    if ((lang === "pl" && choice === "przygoda") || (lang === "en" && choice === "adventure")) {
+        gameDiv.innerHTML = `<div style="margin-top:18px;">${TEXT[lang].adventure}</div>`;
+        setTimeout(mainGame, 1000);
+    } else {
+        gameDiv.innerHTML = `<div style="margin-top:18px;">${TEXT[lang].rest}</div>
+        <div style="margin-top:24px;"><button onclick="langSelect()">${TEXT[lang].lang}</button></div>`;
+        resetBackground();
+    }
+};
+
+// Start
+langSelect();
+</script>
 </body>
 </html>
